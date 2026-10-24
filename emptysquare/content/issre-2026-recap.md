@@ -16,6 +16,8 @@ I went to the International Symposium on Software Reliability Engineering (ISSRE
 
 This conference seems to favor software engineering tips & tricks, empirical results, and industry experience reports. Compared to other conferences I've attended, there's less theoretical or foundational research. (Though there's some, like [Program Reversal for Error Reachability Analysis](#program-reversal-for-error-reachability-analysis).) Still, the conference is very academic: only 25% of papers had an industry coauthor, and someone at lunch told me I'm a valuable rarity because I work for a company.
 
+The conference accepted 167 papers, 37% of submissions. Not very selective; top conferences are more like 25%. The organizers said authors from China submitted the most papers and had the most accepted, closely followed by the USA. In the industry track specifically, China had slightly more submissions than the USA and somehow got 80% accepted vs. the USA's 23%. Engineers at Chinese companies are writing good papers! My theory: as AI demolishes the language barrier, Chinese authors are working through a backlog of good ideas that were too hard to submit to English-language conferences before? Now the papers are accepted, but the presenters can't get visas&mdash;[this was an epidemic at SIGMOD](/sigmod-2026/), which was hosted by China's rival India, but even in Cyprus this was a problem.
+
 {{< subscribe >}}
 
 There were a number of talks about AI plus formal logic, which [my team](https://www.mongodb.com/company/research/distributed-systems-research-group) is also researching. See:
@@ -23,8 +25,6 @@ There were a number of talks about AI plus formal logic, which [my team](https:/
 1. [The Prover Is the Judge](#the-prover-is-the-judge-verified-security-software-from-ai-coding-agents-in-ada-spark) ← **recommended**  
 2. [LLM-Generated Specifications](#an-empirical-study-of-llm-generated-specifications-for-verifast)  
 3. [Verified Code from Natural Language](#toward-verified-code-from-natural-language:-understanding-pipeline-design-for-formally-verified-rust-program-generation)
-
-The conference accepted 167 papers, 37% of submissions. Not very selective; top conferences are more like 25%. The organizers said authors from China submitted the most papers and had the most accepted, closely followed by the USA. In the industry track specifically, China had slightly more submissions than the USA and somehow got 80% accepted vs. the USA's 23%. Engineers at Chinese companies are writing good papers! My theory: as AI demolishes the language barrier, Chinese authors are working through a backlog of good ideas that were too hard to submit to English-language conferences before? Now the papers are accepted, but the presenters can't get visas&mdash;[this was an epidemic at SIGMOD](/sigmod-2026/), which was hosted by China's rival India, but even in Cyprus this was a problem.
 
 {{<toc>}}
 
