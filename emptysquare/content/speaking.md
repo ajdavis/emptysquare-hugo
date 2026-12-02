@@ -20,7 +20,11 @@ I occasionally speak at the [New Paltz Zen Center](https://npzc.org/) or the [Vi
 - Subscribe to my podcast in <a href="https://itunes.apple.com/us/podcast/a.-jesse-jiryu-daviss-dharma/id982925865?mt=2">iTunes</a>, <a href="https://open.spotify.com/show/2o6xyhVav9ErOdnBm3t0Jz">Spotify</a>, or <a href="overcast://x-callback-url/add?url=http://emptysquare.libsyn.com/rss&x-success=https://emptysqua.re/blog/speaking/">Overcast</a>
 - Add this feed URL to your podcast app:<br><br>`http://emptysquare.libsyn.com/rss`
 
-<!-- # Upcoming Tech Talks -->
+# Upcoming Tech Talks
+
+## [FRIDA](https://popl27.sigplan.org/home/frida-2027) (Formal Reasoning in Distributed Algorithms), Mexico City, January 2027.
+
+* [Reasoning About Knowledge in TLA+: Epistemic Properties for PlusCal Specs](/series/knowledge/).
 
 # Past Highlights
 
