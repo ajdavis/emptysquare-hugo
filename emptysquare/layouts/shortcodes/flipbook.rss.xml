@@ -1,0 +1,4 @@
+{{/* Email/RSS fallback for flipbook.html: no JavaScript here, so show the cover and link to the web. */}}
+{{- $cover := index (split (.Get "images") " ") 0 -}}
+<p><a href="{{ .Page.Permalink }}"><img src="{{ .Page.Permalink }}{{ $cover }}" style="display: block; max-width: 100%" alt="Cover of {{ .Page.Title }}"></a></p>
+<p><a href="{{ .Page.Permalink }}"><strong>View this post on the web to flip through the book.</strong></a></p>
