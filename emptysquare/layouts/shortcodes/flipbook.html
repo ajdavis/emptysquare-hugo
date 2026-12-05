@@ -10,9 +10,12 @@
 .tos-book { position: relative; width: 100%; aspect-ratio: 17 / 11; perspective: 3500px; cursor: pointer; touch-action: pan-y; }
 .tos-stage { position: absolute; inset: 0; transition: transform 0.8s ease; }
 .tos-leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transition: transform 0.8s ease; }
-.tos-face { position: absolute; inset: 0; background-color: #faf9f6; background-repeat: no-repeat; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.tos-face { position: absolute; inset: 0; background-color: #faf9f6; background-repeat: no-repeat; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: 0 2px 10px rgba(0, 0, 0, 0); transition: box-shadow 0.8s ease; }
 .tos-leaf.tos-shadow .tos-face { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22); }
 .tos-face.tos-back { transform: rotateY(180deg); }
+/* Only the two visible leaves cast shadows (so they don't stack), clipped at the fold so they never spill across it. */
+.tos-front.tos-gutter { clip-path: inset(-20px -20px -20px 0); }
+.tos-back.tos-gutter { clip-path: inset(-20px 0 -20px -20px); }
 .tos-face.tos-half { background-size: 200% 100%; }
 .tos-face.tos-whole { background-size: 100% 100%; }
 .tos-face.tos-gutter::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
@@ -30,7 +33,7 @@
 .tos-root:fullscreen .tos-book, .tos-root:fullscreen .tos-controls { width: min(96vw, calc((100vh - 4.5em) * 17 / 11)); }
 .tos-root:-webkit-full-screen .tos-book, .tos-root:-webkit-full-screen .tos-controls { width: min(96vw, calc((100vh - 4.5em) * 17 / 11)); }
 .tos-root.tos-pseudo-fs .tos-book, .tos-root.tos-pseudo-fs .tos-controls { width: min(96vw, calc((100vh - 4.5em) * 17 / 11)); }
-@media (prefers-reduced-motion: reduce) { .tos-stage, .tos-leaf { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tos-stage, .tos-leaf, .tos-face { transition: none; } }
 </style>
 <div class="tos-root" id="tos-book" tabindex="0" data-base="{{ .Page.Permalink }}" data-images="{{ .Get "images" }}">
 <div class="tos-book" aria-label="{{ .Page.Title }}, a photo book. Use the arrow keys to turn pages."><div class="tos-stage"></div></div>
@@ -84,7 +87,7 @@
     for (var i = 0; i < N; i++) {
       leaves[i].style.transform = i < pos ? "rotateY(-180deg)" : "rotateY(0deg)";
       if (i !== moved) leaves[i].style.zIndex = z(i);
-      leaves[i].classList.toggle("tos-shadow", i === pos - 1 || i === pos || i === moved);
+      leaves[i].classList.toggle("tos-shadow", i === pos - 1 || i === pos);
     }
     if (moved !== undefined) {
       var leaf = leaves[moved];
