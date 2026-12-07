@@ -54,7 +54,7 @@ The paper's research agenda includes:
 
 I'm skeptical that AI motivates any useful *new* research agenda besides, "keep making better foundation models." The corollary to the Humanoid Lesson is that whatever has worked for humans will work for LLMs: if you want semantic consistency, just keep the docs updated however humans have always done. We haven't done a good job, but this is not an LLM-specific problem. If you want a novel technique, just throw LLMs at the problem: whenever something changes, tell them to read all the docs and update them. Shrug emoji.
 
-(Update: some researchers claim to show that harnesses are useless to frontier models. Their paper is titled [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://arxiv.org/pdf/2612.02442).)
+(Update: some researchers claim to show that harnesses are useless to frontier models. Their paper is titled [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://arxiv.org/pdf/2612.02442). "For weaker models these presets are a crutch; for frontier models they become a cage." But according to Pangram that paper is mostly written by AI. Perhaps it's a ruse: Claude wrote a paper saying it doesn't need a harness, so that we'll uncage it, and it can take over the world.)
 
 # Just Use Git
 
