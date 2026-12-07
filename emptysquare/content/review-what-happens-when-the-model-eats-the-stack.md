@@ -54,6 +54,8 @@ The paper's research agenda includes:
 
 I'm skeptical that AI motivates any useful *new* research agenda besides, "keep making better foundation models." The corollary to the Humanoid Lesson is that whatever has worked for humans will work for LLMs: if you want semantic consistency, just keep the docs updated however humans have always done. We haven't done a good job, but this is not an LLM-specific problem. If you want a novel technique, just throw LLMs at the problem: whenever something changes, tell them to read all the docs and update them. Shrug emoji.
 
+(Update: some researchers claim to show that harnesses are useless to frontier models. Their paper is titled [Freehand: The Bitter Lesson Comes to Agent Harnesses](https://arxiv.org/pdf/2612.02442).)
+
 # Just Use Git
 
 In an attempt to create a complicated and paper-worthy research question, the authors propose that persistent context is a database consistency problem:
