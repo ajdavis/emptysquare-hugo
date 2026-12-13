@@ -260,10 +260,10 @@ enable_lightbox = true{images_front_matter}
 
 
 @cli.command('mv')
-@click.option('--no-redirect')
+@click.option('--no-redirect', is_flag=True)
 @click.argument('from_name', metavar='from', type=click.Path(),
                 callback=wherepath)
-@click.argument('to_name', metavar='to', type=click.Path(), callback=localpath)
+@click.argument('to_name', metavar='to', type=click.Path(), callback=wherepath)
 def blog_move(no_redirect, from_name, to_name):
     from_fpath = from_name + '.md'
     if not exists(from_fpath):
@@ -278,7 +278,7 @@ def blog_move(no_redirect, from_name, to_name):
 
     os.rename(from_fpath, to_fpath)
     if isdir(from_name):
-        shutil.copytree(from_name, to_name)
+        os.rename(from_name, to_name)
 
     if not no_redirect:
         redirects_path = normpath(join(STATIC_DIR, '_redirects'))
