@@ -1,0 +1,11 @@
+{{/* Email/RSS fallback for gallery3d.html: no JavaScript here, so list the pictures and link to the web. */}}
+{{- $layout := transform.Unmarshal .Inner -}}
+<p><a href="{{ .Page.Permalink }}"><strong>View this post on the web to walk through the virtual gallery.</strong></a></p>
+{{- range $wall := slice "north" "east" "south" "west" }}
+{{- range index $layout.walls $wall }}
+{{- $artist := .artist }}
+{{- range .items }}
+<p><img src="{{ $.Page.Permalink }}{{ .src }}" style="display: block; max-width: 100%" alt="By {{ $artist }}"><em>{{ $artist }}</em></p>
+{{- end }}
+{{- end }}
+{{- end }}

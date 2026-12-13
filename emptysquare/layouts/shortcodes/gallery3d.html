@@ -1,0 +1,61 @@
+{{/*
+  A 3D gallery room to walk through. Usage:
+  {{< gallery3d >}} JSON layout {{< /gallery3d >}}
+  The layout is {"room": {"width", "depth", "doors"}, "walls": {"north": [groups], "east", "south", "west"}}.
+  Lengths are in cm. Width is the north and south walls' length; doors maps a wall's name to a door's
+  center, measured like an item's u. A group is {"artist", "items": [...]}, and an item is {"src", "u", "v", "w", "mount"}: u and v
+  are its center's distance from the wall's left end (seen from inside the room) and from the floor, w is
+  its outer width, and mount is "print" (white border), "frame" (wood frame), or absent.
+  Images live in the post's directory. The RSS/email version is gallery3d.rss.xml.
+*/}}
+{{- $layout := transform.Unmarshal .Inner -}}
+{{- $dir := path.Join "content" .Page.File.Dir .Page.File.ContentBaseName -}}
+{{- $walls := dict -}}
+{{- range $name, $groups := $layout.walls -}}
+  {{- $gs := slice -}}
+  {{- range $groups -}}
+    {{- $items := slice -}}
+    {{- range .items -}}
+      {{- $img := imageConfig (path.Join $dir .src) -}}
+      {{- $items = $items | append (merge . (dict "aspect" (div (float $img.Width) $img.Height))) -}}
+    {{- end -}}
+    {{- $gs = $gs | append (merge . (dict "items" $items)) -}}
+  {{- end -}}
+  {{- $walls = merge $walls (dict $name $gs) -}}
+{{- end -}}
+<style>
+.g3d-root { position: relative; margin: 1.5em 0 2em; outline: none; user-select: none; -webkit-user-select: none; background: #1a1a1a; }
+.g3d-view { position: relative; width: 100%; aspect-ratio: 16 / 10; }
+.g3d-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.g3d-nav { position: absolute; display: flex; align-items: center; justify-content: center; width: 3em; height: 3em; padding: 0; border: none; border-radius: 50%; background: rgba(20, 20, 20, 0.55); color: #fff; cursor: pointer; opacity: 0; transition: opacity 0.25s ease, background 0.25s ease; }
+.g3d-nav svg { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.g3d-nav:hover { background: rgba(20, 20, 20, 0.8); }
+.g3d-root:hover .g3d-nav, .g3d-root:focus-visible .g3d-nav { opacity: 1; }
+@media (hover: none) { .g3d-nav { opacity: 0.8; } }
+.g3d-nav[hidden] { display: none; }
+.g3d-left { left: 1em; top: 50%; transform: translateY(-50%); }
+.g3d-right { right: 1em; top: 50%; transform: translateY(-50%); }
+.g3d-out { left: 50%; bottom: 1em; transform: translateX(-50%); }
+@media (max-width: 600px) { .g3d-nav { width: 2.2em; height: 2.2em; } .g3d-left { left: 0.4em; } .g3d-right { right: 0.4em; } .g3d-out { bottom: 0.4em; } }
+.g3d-caption { position: absolute; left: 0; right: 0; top: 0.8em; text-align: center; color: #333; font-size: 0.9em; pointer-events: none; }
+.g3d-controls { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.5em 0.8em; color: #ccc; font-size: 0.85em; }
+.g3d-controls button { background: none; border: 1px solid currentColor; border-radius: 4px; color: inherit; font: inherit; line-height: 1; padding: 0.35em 0.7em; cursor: pointer; opacity: 0.75; }
+.g3d-controls button:hover { opacity: 1; }
+.g3d-root:fullscreen, .g3d-root:-webkit-full-screen { margin: 0; display: flex; flex-direction: column; }
+.g3d-root.g3d-pseudo-fs { position: fixed; inset: 0; z-index: 10000; margin: 0; display: flex; flex-direction: column; }
+.g3d-root:fullscreen .g3d-view { flex: 1; aspect-ratio: auto; }
+.g3d-root:-webkit-full-screen .g3d-view { flex: 1; aspect-ratio: auto; }
+.g3d-root.g3d-pseudo-fs .g3d-view { flex: 1; aspect-ratio: auto; }
+</style>
+<div class="g3d-root" tabindex="0" data-base="{{ .Page.Permalink }}" aria-label="A virtual gallery. Use the arrow keys to look around and approach the pictures.">
+<script type="application/json" class="g3d-layout">{{ merge $layout (dict "walls" $walls) | jsonify | safeJS }}</script>
+<div class="g3d-view">
+<button type="button" class="g3d-nav g3d-left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" class="g3d-nav g3d-right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button type="button" class="g3d-nav g3d-out" title="Step back" aria-label="Step back"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+<div class="g3d-caption" aria-live="polite"></div>
+</div>
+<div class="g3d-controls"><span>Click pictures to approach. Arrow keys or swipe to move.</span><button type="button" class="g3d-fs">fullscreen</button></div>
+</div>
+<script src="{{ "js/fullscreen.js" | relURL }}"></script>
+<script type="module" src="{{ "js/gallery3d.js" | relURL }}"></script>

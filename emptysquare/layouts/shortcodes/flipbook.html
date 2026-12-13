@@ -39,6 +39,7 @@
 <div class="tos-book" aria-label="{{ .Page.Title }}, a photo book. Use the arrow keys to turn pages."><div class="tos-stage"></div></div>
 <div class="tos-controls"><button type="button" class="tos-prev" aria-label="Previous page">&#8249;</button><span class="tos-label" aria-live="polite">Cover</span><button type="button" class="tos-next" aria-label="Next page">&#8250;</button><button type="button" class="tos-fs">fullscreen</button></div>
 </div>
+<script src="{{ "js/fullscreen.js" | relURL }}"></script>
 <script>
 (function () {
   var root = document.getElementById("tos-book");
@@ -131,36 +132,11 @@
       (dx < 0 ? next : prev)();
     }
   });
-  function isFull() {
-    return document.fullscreenElement === root || document.webkitFullscreenElement === root ||
-      root.classList.contains("tos-pseudo-fs");
-  }
-  function toggleFull() {
-    if (isFull()) {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
-      else { root.classList.remove("tos-pseudo-fs"); document.body.style.overflow = ""; }
-    } else if (root.requestFullscreen) {
-      root.requestFullscreen();
-    } else if (root.webkitRequestFullscreen) {
-      root.webkitRequestFullscreen();
-    } else {
-      // e.g. iPhone Safari, which has no element fullscreen API
-      root.classList.add("tos-pseudo-fs");
-      document.body.style.overflow = "hidden";
-    }
-    root.focus();
-  }
   root.addEventListener("keydown", function (e) {
     if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
-    else if (e.key === "Escape" && root.classList.contains("tos-pseudo-fs")) toggleFull();
   });
-  fsBtn.addEventListener("click", toggleFull);
-  function syncFs() { fsBtn.textContent = isFull() ? "exit fullscreen" : "fullscreen"; }
-  document.addEventListener("fullscreenchange", syncFs);
-  document.addEventListener("webkitfullscreenchange", syncFs);
-  fsBtn.addEventListener("click", function () { setTimeout(syncFs, 0); });
+  fullscreenToggle(root, fsBtn, "tos-pseudo-fs");
   render();
 })();
 </script>
