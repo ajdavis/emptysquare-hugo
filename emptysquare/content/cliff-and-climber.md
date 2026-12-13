@@ -1,12 +1,13 @@
 +++
-type = "post"
-title = "Cliff and Climber: Drawings and Photographs of the Gunks"
-description = "Liza Mills and I have a show of Gunks drawings and photos at Kayrock Editions in New Paltz. Walk through a virtual version here."
 category = ["Photography"]
-tag = ["climbing", "gunks"]
-draft = true
+date = "2026-12-13T20:45:16.021223+00:00"
+description = "Liza Mills and I have a show of Gunks drawings and photos at Kayrock Editions in New Paltz. Walk through a virtual version here."
+draft = false
 enable_lightbox = true
+tag = ["climbing", "gunks"]
 thumbnail = "ajdavis-proof.jpg"
+title = "Cliff and Climber: Drawings and Photographs of the Gunks"
+type = "post"
 +++
 
 {{% pic src="ajdavis-proof.jpg" maxwidth="75%" alt="Silkscreen print of a climber in a yellow shirt and blue helmet crouched beneath a huge rock overhang, the cliff printed in salmon pink, a yellow rope trailing below, green treetops and blue sky beyond." / %}}
@@ -70,10 +71,10 @@ You can walk through a virtual exhibit below. Click a group of pictures to appro
     ],
     "south": [
       {"artist": "A. Jesse Jiryu Davis", "items": [
-        {"src": "ajdavis_20260717_2058.jpg", "u": 450, "v": 152, "w": 32, "mount": "print"}
+        {"src": "ajdavis_20260717_2058.jpg", "u": 410, "v": 152, "w": 32, "mount": "print"}
       ]},
       {"artist": "Liza Mills", "items": [
-        {"src": "mills-7991.jpg", "u": 670, "v": 152, "w": 24}
+        {"src": "mills-7991.jpg", "u": 710, "v": 152, "w": 24}
       ]}
     ],
     "west": [
