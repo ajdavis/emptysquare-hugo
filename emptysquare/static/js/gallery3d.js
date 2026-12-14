@@ -2,11 +2,14 @@
 import * as THREE from "./three-0.187.0/three.module.min.js";
 
 const WALL_NAMES = ["north", "east", "south", "west"];
-const HEADINGS = 8, MARGIN = 1.35, EYE = 160, CEILING = 340, VFOV = 50, MOVE_MS = 900, NEAREST = 60;
+const ENTRANCE = 40, HEADINGS = 8, MARGIN = 1.35, EYE = 160, CEILING = 340, VFOV = 50, MOVE_MS = 900, NEAREST = 60;
 const PRINT_BORDER = 0.05, FRAME_WIDTH = 3, FRAME_DEPTH = 3;
 const SHADOW = { blur: 1.5, drop: 0.8, opacity: 0.22, pixelsPerCm: 4 };
 const DOOR_WIDTH = 100, DOOR_HEIGHT = 215, HANDLE_HEIGHT = 100, HANDLE_INSET = 10;
-const COLORS = { wall: 0xf7f6f3, floor: 0x8e8b86, ceiling: 0xffffff, door: 0x5c544c, handle: 0xc8c8c8, paper: 0xf6f5f1, frame: 0xc4a076, outline: 0x9a9a9a };
+// A glass double door is an opening with a transom above its two leaves; windows are openings too.
+const GLASS_DOOR = { w: 180, h: 250, leaf: 215 }, WINDOW = { w: 185, bottom: 60, top: 250 };
+const MULLION = 5, MULLION_DEPTH = 10, OUTSIDE = 150;
+const COLORS = { wall: 0xf7f6f3, floor: 0x8e8b86, ceiling: 0xffffff, door: 0x5c544c, handle: 0xc8c8c8, mullion: 0x34322f, sky: 0xcfe5f4, paper: 0xf6f5f1, frame: 0xc4a076, outline: 0x9a9a9a };
 
 const TAU = 2 * Math.PI;
 const mod = (a, n) => ((a % n) + n) % n;
@@ -64,7 +67,8 @@ class Gallery {
         }
       }
     }
-    this.state = { level: 0, facing: 0, group: 0, item: 0 };
+    // Visitors start just inside the south wall, looking north, until they first move.
+    this.state = { level: 0, facing: 0, group: 0, item: 0, entering: true };
     this.caption = root.querySelector(".g3d-caption");
     this.nav = { left: root.querySelector(".g3d-left"), right: root.querySelector(".g3d-right"), out: root.querySelector(".g3d-out") };
     this.initScene(root.querySelector(".g3d-view"));
@@ -110,10 +114,6 @@ class Gallery {
     };
     plane(width, depth, lambert(COLORS.floor), new THREE.Vector3(width / 2, 0, depth / 2), 0, -Math.PI / 2);
     plane(width, depth, new THREE.MeshBasicMaterial({ color: COLORS.ceiling }), new THREE.Vector3(width / 2, CEILING, depth / 2), 0, Math.PI / 2);
-    this.wallMeshes = WALL_NAMES.map(name => {
-      const wall = this.walls[name];
-      return plane(wall.length, CEILING, lambert(COLORS.wall), wall.at(wall.length / 2, CEILING / 2), wall.yaw);
-    });
     const box = (w, h, d, material, wall, u, v, out) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
       mesh.position.copy(wall.at(u, v, out + d / 2));
@@ -121,14 +121,53 @@ class Gallery {
       scene.add(mesh);
       return mesh;
     };
-    for (const [name, u] of Object.entries(this.room.doors)) {
-      const wall = this.walls[name], handle = lambert(COLORS.handle);
-      const knobU = u + DOOR_WIDTH / 2 - HANDLE_INSET;
-      plane(DOOR_WIDTH, DOOR_HEIGHT, lambert(COLORS.door), wall.at(u, DOOR_HEIGHT / 2, 0.5), wall.yaw);
-      box(6, 6, 1, handle, wall, knobU, HANDLE_HEIGHT, 0.5);
-      box(1.5, 1.5, 5, handle, wall, knobU, HANDLE_HEIGHT, 1.5);
-      box(12, 2, 2, handle, wall, knobU - 5, HANDLE_HEIGHT, 6.5);
+    const mullion = lambert(COLORS.mullion), handle = lambert(COLORS.handle);
+    const bar = (wall, u0, u1, v0, v1, out = -MULLION_DEPTH / 2, material = mullion, depth = MULLION_DEPTH) =>
+      box(u1 - u0, v1 - v0, depth, material, wall, (u0 + u1) / 2, (v0 + v1) / 2, out);
+
+    // Openings in each wall, as [left, right, bottom, top], each with a frame of mullions inside its edges.
+    const openings = Object.fromEntries(WALL_NAMES.map(name => [name, []]));
+    const opening = (wall, u0, u1, v0, v1) => {
+      openings[wall.name].push([u0, u1, v0, v1]);
+      bar(wall, u0, u1, v1 - MULLION, v1);
+      if (v0 > 0) bar(wall, u0, u1, v0, v0 + MULLION);
+      bar(wall, u0, u0 + MULLION, v0, v1);
+      bar(wall, u1 - MULLION, u1, v0, v1);
+    };
+    for (const { wall: name, u } of this.room.windows || []) {
+      opening(this.walls[name], u - WINDOW.w / 2, u + WINDOW.w / 2, WINDOW.bottom, WINDOW.top);
     }
+    for (const { wall: name, u, glass } of this.room.doors) {
+      const wall = this.walls[name];
+      if (glass) {
+        const { w, h, leaf } = GLASS_DOOR;
+        opening(wall, u - w / 2, u + w / 2, 0, h);
+        bar(wall, u - w / 2, u + w / 2, leaf - MULLION / 2, leaf + MULLION / 2);
+        bar(wall, u - MULLION / 2, u + MULLION / 2, 0, leaf);
+        for (const side of [-1, 1]) bar(wall, u + side * 12 - 1.25, u + side * 12 + 1.25, 80, 125, MULLION_DEPTH / 2 + 3, handle, 2.5);
+      } else {
+        const knobU = u + DOOR_WIDTH / 2 - HANDLE_INSET;
+        plane(DOOR_WIDTH, DOOR_HEIGHT, lambert(COLORS.door), wall.at(u, DOOR_HEIGHT / 2, 0.5), wall.yaw);
+        box(6, 6, 1, handle, wall, knobU, HANDLE_HEIGHT, 0.5);
+        box(1.5, 1.5, 5, handle, wall, knobU, HANDLE_HEIGHT, 1.5);
+        box(12, 2, 2, handle, wall, knobU - 5, HANDLE_HEIGHT, 6.5);
+      }
+    }
+    // The wall's outline starts below the floor so that openings at floor level are holes inside it.
+    const rect = (Kind, [u0, u1, v0, v1]) => new Kind([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([x, y]) => new THREE.Vector2(x, y)));
+    this.wallMeshes = WALL_NAMES.map(name => {
+      const wall = this.walls[name], shape = rect(THREE.Shape, [0, wall.length, -1, CEILING]);
+      shape.holes = openings[name].map(o => rect(THREE.Path, o));
+      if (shape.holes.length) {
+        plane(wall.length + 2 * OUTSIDE, CEILING + 2 * OUTSIDE, new THREE.MeshBasicMaterial({ color: COLORS.sky }),
+          wall.at(wall.length / 2, CEILING / 2, -OUTSIDE), wall.yaw);
+      }
+      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), lambert(COLORS.wall));
+      mesh.position.copy(wall.at(0, 0));
+      mesh.rotation.y = wall.yaw;
+      scene.add(mesh);
+      return mesh;
+    });
 
     const loader = new THREE.TextureLoader();
     const anisotropy = this.renderer.capabilities.getMaxAnisotropy();
@@ -184,7 +223,11 @@ class Gallery {
   // group or an item, near enough that it fills the view with a margin.
   target() {
     const { level, facing } = this.state;
-    if (level === 0) return { position: this.center(), yaw: -facing * TAU / HEADINGS };
+    if (level === 0) {
+      const position = this.center();
+      if (this.state.entering) position.z = this.room.depth - ENTRANCE;
+      return { position, yaw: -facing * TAU / HEADINGS };
+    }
     const thing = level === 1 ? this.groups[this.state.group] : this.items[this.state.item];
     const tan = Math.tan(THREE.MathUtils.degToRad(VFOV / 2));
     const fit = Math.max(thing.h / 2, thing.w / 2 / this.camera.aspect) / tan * MARGIN;
@@ -206,6 +249,7 @@ class Gallery {
   // Move the camera to the current state's pose. A turn of +1 turns right (clockwise seen from above),
   // -1 turns left, 0 turns whichever way is shorter.
   go(turn = 0) {
+    this.state.entering = false;
     const { position, yaw } = this.target();
     const from = this.camera.position.clone(), fromYaw = this.camera.rotation.y;
     let delta = mod(yaw - fromYaw, TAU);

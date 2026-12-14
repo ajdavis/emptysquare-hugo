@@ -1,9 +1,9 @@
 {{/*
   A 3D gallery room to walk through. Usage:
   {{< gallery3d >}} JSON layout {{< /gallery3d >}}
-  The layout is {"room": {"width", "depth", "doors"}, "walls": {"north": [groups], "east", "south", "west"}}.
-  Lengths are in cm. Width is the north and south walls' length; doors maps a wall's name to a door's
-  center, measured like an item's u. A group is {"artist", "items": [...]}, and an item is {"src", "u", "v", "w", "mount"}: u and v
+  The layout is {"room": {"width", "depth", "doors", "windows"}, "walls": {"north": [groups], "east", "south", "west"}}.
+  Lengths are in cm. Width is the north and south walls' length. Doors and windows are lists of
+  {"wall", "u"}, where u is the center, measured like an item's u; a door may also be {"glass": true}. A group is {"artist", "items": [...]}, and an item is {"src", "u", "v", "w", "mount"}: u and v
   are its center's distance from the wall's left end (seen from inside the room) and from the floor, w is
   its outer width, and mount is "print" (white border), "frame" (wood frame), or absent.
   Images live in the post's directory. The RSS/email version is gallery3d.rss.xml.

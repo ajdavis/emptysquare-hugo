@@ -22,7 +22,8 @@ You can walk through a virtual exhibit below. Click a group of pictures to appro
 
 {{< gallery3d >}}
 {
-  "room": {"width": 1120, "depth": 900, "doors": {"north": 560, "south": 560}},
+  "room": {"width": 1120, "depth": 900, "doors": [{"wall": "north", "u": 560}, {"wall": "south", "u": 560, "glass": true}],
+    "windows": [{"wall": "south", "u": 280}, {"wall": "south", "u": 840}]},
   "walls": {
     "north": [
       {"artist": "A. Jesse Jiryu Davis", "items": [
@@ -71,10 +72,10 @@ You can walk through a virtual exhibit below. Click a group of pictures to appro
     ],
     "south": [
       {"artist": "A. Jesse Jiryu Davis", "items": [
-        {"src": "ajdavis_20260717_2058.jpg", "u": 410, "v": 152, "w": 32, "mount": "print"}
+        {"src": "ajdavis_20260717_2058.jpg", "u": 95, "v": 152, "w": 32, "mount": "print"}
       ]},
       {"artist": "Liza Mills", "items": [
-        {"src": "mills-7991.jpg", "u": 710, "v": 152, "w": 24}
+        {"src": "mills-7991.jpg", "u": 1025, "v": 152, "w": 24}
       ]}
     ],
     "west": [
