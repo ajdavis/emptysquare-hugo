@@ -9,6 +9,7 @@ const DOOR_WIDTH = 100, DOOR_HEIGHT = 215, HANDLE_HEIGHT = 100, HANDLE_INSET = 1
 // A glass double door is an opening with a transom above its two leaves; windows are openings too.
 const GLASS_DOOR = { w: 180, h: 250, leaf: 215 }, WINDOW = { w: 185, bottom: 60, top: 250 };
 const MULLION = 5, MULLION_DEPTH = 10, OUTSIDE = 150;
+const SIGN = { color: "#c8102e", font: "bold 22px sans-serif", pixelsPerCm: 8 };
 const COLORS = { wall: 0xf7f6f3, floor: 0x8e8b86, ceiling: 0xffffff, door: 0x5c544c, handle: 0xc8c8c8, mullion: 0x34322f, sky: 0xcfe5f4, paper: 0xf6f5f1, frame: 0xc4a076, outline: 0x9a9a9a };
 
 const TAU = 2 * Math.PI;
@@ -24,6 +25,24 @@ function shadowTexture(w, h, pad) {
   ctx.shadowBlur = SHADOW.blur * 2 * k;
   ctx.shadowOffsetX = canvas.width;
   ctx.fillRect(pad * k - canvas.width, pad * k, w * k, h * k);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+// Lettering painted on glass to be read from outside, so it is mirrored as seen from inside.
+function signTexture(text, w, h) {
+  const k = SIGN.pixelsPerCm, canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(w * k);
+  canvas.height = Math.ceil(h * k);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(-k, k);
+  ctx.translate(-w, 0);
+  ctx.font = SIGN.font;
+  ctx.fillStyle = SIGN.color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, w / 2, h / 2);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -137,7 +156,7 @@ class Gallery {
     for (const { wall: name, u } of this.room.windows || []) {
       opening(this.walls[name], u - WINDOW.w / 2, u + WINDOW.w / 2, WINDOW.bottom, WINDOW.top);
     }
-    for (const { wall: name, u, glass } of this.room.doors) {
+    for (const { wall: name, u, glass, sign } of this.room.doors) {
       const wall = this.walls[name];
       if (glass) {
         const { w, h, leaf } = GLASS_DOOR;
@@ -145,6 +164,11 @@ class Gallery {
         bar(wall, u - w / 2, u + w / 2, leaf - MULLION / 2, leaf + MULLION / 2);
         bar(wall, u - MULLION / 2, u + MULLION / 2, 0, leaf);
         for (const side of [-1, 1]) bar(wall, u + side * 12 - 1.25, u + side * 12 + 1.25, 80, 125, MULLION_DEPTH / 2 + 3, handle, 2.5);
+        if (sign) {
+          const sw = w - 2 * MULLION, sh = h - MULLION - (leaf + MULLION / 2);
+          plane(sw, sh, new THREE.MeshBasicMaterial({ map: signTexture(sign, sw, sh), transparent: true, depthWrite: false }),
+            wall.at(u, h - MULLION - sh / 2, 0), wall.yaw);
+        }
       } else {
         const knobU = u + DOOR_WIDTH / 2 - HANDLE_INSET;
         plane(DOOR_WIDTH, DOOR_HEIGHT, lambert(COLORS.door), wall.at(u, DOOR_HEIGHT / 2, 0.5), wall.yaw);

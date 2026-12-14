@@ -22,7 +22,7 @@ You can walk through a virtual exhibit below. Click a group of pictures to appro
 
 {{< gallery3d >}}
 {
-  "room": {"width": 1120, "depth": 900, "doors": [{"wall": "north", "u": 560}, {"wall": "south", "u": 560, "glass": true}],
+  "room": {"width": 1120, "depth": 900, "doors": [{"wall": "north", "u": 560}, {"wall": "south", "u": 560, "glass": true, "sign": "KAYROCK"}],
     "windows": [{"wall": "south", "u": 280}, {"wall": "south", "u": 840}]},
   "walls": {
     "north": [
